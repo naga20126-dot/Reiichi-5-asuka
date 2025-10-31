@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>歴史嫌いのための日本文化史 | クイズで楽しく</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+            /* 伝統色を取り入れた、落ち着きつつもモダンな配色 (ベリー色・ローズ色) */
+            background-color: #FFF5F7; /* 非常に淡いピンク */
+            color: #2c3e50; /* ダークネイビー (コントラスト確保のため残す) */
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px; 
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 50vh; 
+        }
+        
+        .tab-button {
+            transition: all 0.3s ease;
+            border-radius: 8px 8px 0 0;
+        }
+        .tab-button.active {
+            color: #D97E9C; /* ローズ色 */
+            border-bottom: 3px solid #D97E9C;
+            font-weight: 600;
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+        }
+        .era-nav-button {
+            transition: all 0.2s ease;
+            border-right: 4px solid transparent;
+        }
+        .era-nav-button.active {
+            border-right-color: #D97E9C; /* ローズ色 */
+            background-color: #F7E8EC; /* 薄いローズ色のハイライト */
+            color: #6C394F; /* アクティブ時のテキストカラー */
+        }
+        .quiz-option {
+            transition: all 0.15s ease;
+            cursor: pointer;
+            @apply shadow-md hover:shadow-lg focus:ring-4 focus:ring-pink-200;
+        }
+        .quiz-option:hover {
+             transform: translateY(-2px);
+        }
+        /* Chart Colors updated for the new palette */
+        .chart-color-1 { background-color: #D97E9C; } /* Rose */
+        .chart-color-2 { background-color: #884A62; } /* Dark Berry */
+        .chart-color-3 { background-color: #F4C4C4; } 
+        .chart-color-4 { background-color: #A8647D; } 
+    </style>
+</head>
+<body class="bg-[#FFF5F7] text-stone-800">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-[#884A62]">歴史が苦手でも楽しめる！</h1>
+            <p class="text-lg text-stone-600">文化の「なぜ？」と「どう変わった？」を発見する旅</p>
+        </header>
+
+        <nav class="flex justify-center border-b border-stone-200 mb-8 bg-white/70 backdrop-blur-sm sticky top-0 z-10">
+            <button class="tab-button active text-lg py-3 px-4 md:px-6" data-tab="tab-timeline">時代のストーリー</button>
+            <button class="tab-button text-lg py-3 px-4 md:px-6" data-tab="tab-theme">テーマ別変化</button>
+            <button class="tab-button text-lg py-3 px-4 md:px-6" data-tab="tab-quiz">お試しクイズ</button>
+            <button class="tab-button text-lg py-3 px-4 md:px-6" data-tab="tab-about">なぜ今、歴史を学ぶのか？</button>
+        </nav>
+
+        <main class="mt-4">
+            <!-- 1. 時代別タイムライン -->
+            <section id="tab-timeline" class="content-section active">
+                <div class="flex flex-col md:flex-row gap-8">
+                    <aside class="md:w-1/4">
+                        <h2 class="text-xl font-semibold mb-4 text-[#884A62] border-b pb-2">📚 時代のテーマを追う</h2>
+                        <nav id="era-navigation" class="flex flex-row md:flex-col overflow-x-auto md:overflow-x-visible pb-2 md:pb-0 bg-white shadow-lg rounded-lg md:shadow-none md:rounded-none">
+                            <button class="era-nav-button active text-left w-full py-3 px-4 rounded-l-lg md:rounded-l-none md:rounded-r-lg whitespace-nowrap" data-era="asuka">飛鳥文化 (国際的なショックウェーブ)</button>
+                            <button class="era-nav-button text-left w-full py-3 px-4 rounded-l-lg md:rounded-l-none md:rounded-r-lg whitespace-nowrap" data-era="hakuho">白鳳文化 (若きエリートの青春)</button>
+                            <button class="era-nav-button text-left w-full py-3 px-4 rounded-l-lg md:rounded-l-none md:rounded-r-lg whitespace-nowrap" data-era="tenpyo">天平文化 (シルクロードの黄金期)</button>
+                            <button class="era-nav-button text-left w-full py-3 px-4 rounded-l-lg md:rounded-l-none md:rounded-r-lg whitespace-nowrap" data-era="konin">弘仁・貞観文化 (山奥の密室で修行)</button>
+                            <button class="era-nav-button text-left w-full py-3 px-4 rounded-l-lg md:rounded-l-none md:rounded-r-lg whitespace-nowrap" data-era="kokufu">国風文化 (日本女性が革命を起こす)</button>
+                            <button class="era-nav-button text-left w-full py-3 px-4 rounded-l-lg md:rounded-l-none md:rounded-r-lg whitespace-nowrap" data-era="insei">院政期の文化 (貴族の美意識が拡散)</button>
+                            <button class="era-nav-button text-left w-full py-3 px-4 rounded-l-lg md:rounded-l-none md:rounded-r-lg whitespace-nowrap" data-era="kamakura">鎌倉文化 (サムライと庶民の熱狂)</button>
+                            <button class="era-nav-button text-left w-full py-3 px-4 rounded-l-lg md:rounded-l-none md:rounded-r-lg whitespace-nowrap" data-era="muromachi">室町文化 (「わび・さび」の誕生秘話)</button>
+                        </nav>
+                    </aside>
+                    <div class="md:w-3/4 bg-white p-6 rounded-xl shadow-2xl">
+                        <div id="era-content-container">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. テーマ別探索 -->
+            <section id="tab-theme" class="content-section">
+                <div class="text-center mb-6 bg-white p-6 rounded-xl shadow-lg">
+                    <h2 class="text-2xl font-bold mb-2 text-[#884A62]">🔬 テーマ別で「変化」を見てみよう</h2>
+                    <p class="text-stone-600">特定のテーマ（仏像、建築など）に注目し、時代が下るにつれて様式がどのように変化したかを視覚的に追跡します。</p>
+                </div>
+                
+                <div class="flex justify-center gap-4 mb-8">
+                    <label for="theme-select" class="text-lg font-semibold text-[#884A62] self-center">テーマ選択:</label>
+                    <select id="theme-select" class="p-3 border border-stone-300 rounded-xl shadow-md focus:ring-[#D97E9C] focus:border-[#D97E9C] bg-white">
+                        <option value="buddhist-statues">仏像の「顔つき」と「作り方」</option>
+                        <option value="literature">文学作品と「流行りの書き方」</option>
+                        <option value="architecture">建築様式と「使われ方」</option>
+                        <option value="religion">宗教・思想と「人々の心」</option>
+                    </select>
+                </div>
+                
+                <div id="theme-content-chart" class="mb-10 bg-white p-6 rounded-xl shadow-2xl">
+                    <h3 class="text-xl font-bold text-[#884A62] mb-4 border-b pb-2">📈 時代別トレンド（Chart.js）</h3>
+                    <div class="chart-container">
+                        <canvas id="themeChart"></canvas>
+                    </div>
+                    <p id="chart-description" class="text-center text-stone-600 mt-4 text-sm"></p>
+                </div>
+                
+                <h3 class="text-xl font-bold text-[#884A62] mb-4 border-b pb-2">🖼️ 具体的な事例と解説</h3>
+                <div id="theme-content-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    <!-- Cards will be injected here -->
+                </div>
+            </section>
+
+            <!-- 3. お試しクイズ -->
+            <section id="tab-quiz" class="content-section">
+                <div class="max-w-xl mx-auto bg-white p-8 rounded-xl shadow-2xl text-center">
+                    <h2 class="text-3xl font-bold text-[#D97E9C] mb-6">🎉 文化史お試しクイズ</h2>
+                    <p class="text-lg text-stone-600 mb-8">全${quizData.length}問。気軽にチャレンジして、知識を定着させよう！</p>
+                    
+                    <div id="quiz-area">
+                        <div id="quiz-question-container">
+                            <!-- Question and options injected here -->
+                        </div>
+                        
+                        <div id="quiz-feedback" class="mt-6 p-4 text-white rounded-lg hidden text-left">
+                            <p class="font-bold mb-1" id="feedback-title"></p>
+                            <p id="feedback-explanation" class="text-sm"></p>
+                        </div>
+
+                        <button id="quiz-next-button" class="mt-8 bg-[#884A62] text-white py-2 px-6 rounded-full font-semibold shadow-xl hover:bg-[#A8647D] transition duration-200 hidden">
+                            次の問題へ
+                        </button>
+                    </div>
+                    
+                    <div id="quiz-result-container" class="hidden">
+                        <h3 class="text-2xl font-bold mb-4 text-[#D97E9C]">結果発表！</h3>
+                        <p id="quiz-score" class="text-4xl font-extrabold mb-3 text-[#884A62]"></p>
+                        <div id="quiz-title-reward" class="mb-6 p-3 bg-pink-100 rounded-lg border border-pink-300">
+                             <p class="font-semibold text-[#884A62]">あなたの文化称号：<span id="quiz-title" class="text-xl font-extrabold text-[#D97E9C]"></span></p>
+                        </div>
+                        <p id="quiz-message" class="text-lg text-stone-700 mb-6"></p>
+                        <button id="quiz-restart-button" class="bg-[#D97E9C] text-white py-2 px-6 rounded-full font-semibold shadow-xl hover:bg-[#B56A88] transition duration-200">
+                            もう一度挑戦する
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. 概要 -->
+            <section id="tab-about" class="content-section">
+                <div class="bg-white p-8 rounded-xl shadow-2xl max-w-4xl mx-auto">
+                    <h2 class="text-3xl font-extrabold mb-4 text-[#884A62] border-b pb-2">「暗記」の向こう側へ — なぜ今、歴史を学ぶのか？</h2>
+                    <p class="mb-6 text-stone-700 leading-relaxed text-lg">
+                        このアプリは、歴史を点数や年号ではなく、「**アイデアとイノベーションの物語**」として捉え直すためのものです。過去の人々が何を悩み、どう解決したかが分かると、歴史は急に面白くなります。
+                    </p>
+                    
+                    <div class="grid md:grid-cols-2 gap-8 mt-6">
+                        <div>
+                            <h3 class="text-xl font-semibold mb-3 text-[#D97E9C]">💡 歴史が苦手な方へ</h3>
+                            <ul class="list-disc list-inside space-y-3 text-stone-700 mb-4 ml-4">
+                                <li>
+                                    <strong>時代のドラマ:</strong>
+                                    各時代を「国際的ショックウェーブ」「女性革命」といった感情的なテーマで表現。人々の熱狂やドラマを感じてみましょう。
+                                </li>
+                                <li>
+                                    <strong>テーマ比較:</strong>
+                                    仏像の顔や建築の技術が「なぜ変わったのか」という変化の理由に集中すれば、年号を覚える必要はありません。
+                                </li>
+                                <li>
+                                    <strong>文化称号:</strong>
+                                    クイズの結果に応じて、あなたにユニークな「称号」を進呈！ゲーム感覚で楽しめます。
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div>
+                            <h3 class="text-xl font-semibold mb-3 text-[#D97E9C]">🔗 現代とのつながり（現代翻訳）</h3>
+                            <p class="text-stone-700 leading-relaxed">
+                                遠い昔の文化は、実は現代のあなたの身の回りに生きています。
+                            </p>
+                            <ul class="list-disc list-inside space-y-3 text-stone-700 mt-3 ml-4">
+                                <li>
+                                    <strong>国風文化の「かな」:</strong>
+                                    ひらがなの発明は、現代の**マンガやアニメ**のセリフ、SNSの表現に続く「**感情表現の革命**」でした。
+                                </li>
+                                <li>
+                                    <strong>室町文化の「わび・さび」:</strong>
+                                    茶室や水墨画の簡素な美意識は、ミニマリストデザインや、アップル製品のような**究極のシンプルデザイン**の源流です。
+                                </li>
+                                <li>
+                                    <strong>鎌倉文化の「写実」:</strong>
+                                    運慶・快慶が求めたリアリズムは、現代の**精巧なフィギュアや立体造形**へのこだわりと本質的に同じです。
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const culturalData = {
+            asuka: {
+                title: "飛鳥文化 (6世紀末〜7世紀)",
+                motto: "国際的なショックウェーブの時代",
+                description: "大陸から仏教という新しいアートと技術がもたらされ、日本が初めて国際的な文化に驚いた時代。全てが最新の輸入品でした。",
+                categories: [
+                    {
+                        title: "仏像様式（北魏・南朝）",
+                        content: `<p class="mb-3">大陸の技術を真似て一生懸命作られた仏像は、まだ人間離れした神秘的な雰囲気が特徴です。</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 border p-3 rounded-lg bg-gray-50">
+                            <div>
+                                <h4 class="font-semibold text-red-800">特徴１: 北魏様式</h4>
+                                <ul class="list-disc list-inside ml-4 mt-1 text-sm">
+                                    <li><strong>シンメトリー:</strong> 左右対称で硬い印象。</li>
+                                    <li><strong>幾何学的:</strong> 衣文（ひだ）が規則正しい。</li>
+                                    <li>代表作: 法隆寺金堂 釈迦三尊像</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-red-800">特徴２: 南朝様式</h4>
+                                <ul class="list-disc list-inside ml-4 mt-1 text-sm">
+                                    <li><strong>より自然に:</strong> 衣文が変化し、少し自然な姿。</li>
+                                    <li><strong>瞑想の姿:</strong> 半跏思惟像（片足を組んで考える姿）が多い。</li>
+                                    <li>代表作: 中宮寺 半跏思惟像、広隆寺 半跏思惟像</li>
+                                </ul>
+                            </div>
+                        </div>`
+                    },
+                    {
+                        title: "技術・国際交流",
+                        content: `<ul>
+                            <li class="mb-2"><strong>紙と墨:</strong> 高句麗の僧、曇徴（どんちょう）が製法を伝えたことで、記録文化が大きく前進しました。</li>
+                            <li class="mb-2"><strong>寺院建築:</strong> 蘇我馬子創建の飛鳥寺（法興寺）や、聖徳太子創建の四天王寺など、権力者が競って最新の建物を作りました。</li>
+                            <li class="mb-2"><strong>聖徳太子:</strong> 『三経義疏』を著し、仏教を政治に取り入れようとしました。</li>
+                        </ul>`
+                    }
+                ]
+            },
+            hakuho: {
+                title: "白鳳文化 (7世紀後半〜8世紀初頭)",
+                motto: "若きエリートの青春とエネルギー",
+                description: "大陸の最新トレンド（初唐様式）が、まだ日本的な消化を経ずに、清新で若々しいエネルギーとして表現されました。大化の改新後の律令国家形成期です。",
+                categories: [
+                    {
+                        title: "仏像・絵画の特徴",
+                        content: `<p class="mb-3">仏像は白鳳期に入ると、飛鳥期の硬さが取れ、ふっくらとした顔つきと曲線的な表現が豊かになります。</p>
+                        <ul class="list-disc list-inside ml-4 space-y-2">
+                            <li><strong>仏像の顔:</strong> 豊満で人間的、少年のような優しい顔立ち。例: 薬師寺金堂 薬師三尊像、興福寺 仏頭。</li>
+                            <li><strong>建築:</strong> 大官大寺（後の大安寺）や薬師寺など、国家主導の大規模な官立寺院が建設されました。</li>
+                            <li><strong>壁画:</strong> 法隆寺金堂壁画（焼失）や高松塚古墳壁画に、インド・西域を経由した国際色豊かな様式が見られます。</li>
+                        </ul>`
+                    }
+                ]
+            },
+            tenpyo: {
+                title: "天平文化 (8世紀前半〜後半)",
+                motto: "シルクロードの黄金期（国際派の頂点）",
+                description: "平城京を中心に、聖武天皇が仏教を国家統治の中心に据えた「鎮護国家」の時代。唐の文化がピークに達した、最も国際的な黄金期です。",
+                categories: [
+                    {
+                        title: "文学・歴史書",
+                        content: `<p class="mb-3 font-semibold text-red-700">【重要！】この時代に今の日本の基礎となる「文学」と「歴史」が作られました。</p>
+                        <ul class="list-disc list-inside ml-4 space-y-2">
+                            <li><strong>『古事記』(712年):</strong> 物語形式で日本の神話や歴史を記録した最古の歴史書。</li>
+                            <li><strong>『日本書紀』(720年):</strong> 公式の正史として、漢文で編纂された歴史書。</li>
+                            <li><strong>『万葉集』:</strong> 庶民の歌も含む、素朴で力強い和歌集。</li>
+                            <li><strong>『懐風藻』:</strong> 最古の漢詩文集。</li>
+                        </ul>`
+                    },
+                    {
+                        title: "仏像の作り方（技法の変化）",
+                        content: `<p class="mb-3">大陸の高度な技術が導入され、よりリアルな表現が可能になりました。</p>
+                        <ul class="list-disc list-inside ml-4 space-y-2">
+                            <li><strong>乾漆像（かんしつぞう）:</strong> 漆と麻布を重ねて作る。軽量で写実的。例: 東大寺 法華堂（三月堂）の阿修羅像、鑑真像。</li>
+                            <li><strong>塑像（そぞう）:</strong> 粘土を盛り上げて作る。例: 東大寺 法華堂 日光・月光菩薩像。</li>
+                            <li><strong>正倉院:</strong> シルクロードを通じた国際的な宝物を収蔵。校倉造の建築も特徴。</li>
+                        </ul>`
+                    }
+                ]
+            },
+            konin: {
+                title: "弘仁・貞観文化 (9世紀初頭〜10世紀初頭)",
+                motto: "山奥の密室で修行する時代",
+                description: "平安京遷都後、遣唐使の派遣継続により唐後期の影響を受けました。貴族の生活中心だった天平から一転、山岳修行を中心とする密教が文化の核となります。",
+                categories: [
+                    {
+                        title: "密教の誕生と美術",
+                        content: `<p class="mb-3 font-semibold text-red-700">最澄（天台宗）と空海（真言宗）が密教を伝え、山奥の寺（延暦寺、金剛峯寺）が中心に。</p>
+                        <ul class="list-disc list-inside ml-4 space-y-2">
+                            <li><strong>仏像の顔:</strong> 密教の教えに合わせて、神秘的で厳しく、重々しい雰囲気（怒りの表情など）が加わりました。</li>
+                            <li><strong>一木造（いちぼくづくり）:</strong> １本の木から彫り出す技法が流行。重厚感がある。</li>
+                            <li><strong>翻波式（ほんぱしき）:</strong> 衣文が大きな波と小さな波で表現される、独特の様式。</li>
+                            <li><strong>書道:</strong> 嵯峨天皇、空海、橘逸勢が「三筆」と呼ばれ、唐風の書体が流行。</li>
+                        </ul>`
+                    }
+                ]
+            },
+            kokufu: {
+                title: "国風文化 (10世紀〜11世紀)",
+                motto: "日本女性が文化革命を起こす時代",
+                description: "遣唐使の廃止（894年）を機に、日本独自の文化が花開いた時代。特に、ひらがな（仮名）の発明が文学を一変させました。華やかな貴族の生活と浄土教が中心です。",
+                categories: [
+                    {
+                        title: "文学と「かな」",
+                        content: `<p class="mb-3 font-semibold text-red-700">【最重要！】女性文学者（紫式部、清少納言）が活躍し、日記や物語が大きく発達しました。</p>
+                        <ul class="list-disc list-inside ml-4 space-y-2">
+                            <li><strong>かな物語:</strong> 『竹取物語』、『伊勢物語』、そして<strong>『源氏物語』</strong>（紫式部）。</li>
+                            <li><strong>随筆:</strong> <strong>『枕草子』</strong>（清少納言）など、貴族の日常や感性が綴られました。</li>
+                            <li><strong>和歌:</strong> 『古今和歌集』（紀貫之らが編纂した初の勅撰和歌集）。</li>
+                            <li><strong>書道・絵画:</strong> 優美な「和様」の書体が完成。絵画は「大和絵」が主流に。</li>
+                        </ul>`
+                    },
+                    {
+                        title: "建築と仏像の「優しさ」",
+                        content: `<p class="mb-3">「優しく穏やかな仏様に会いたい」という浄土教の考えが建築や仏像に影響しました。</p>
+                        <ul class="list-disc list-inside ml-4 space-y-2">
+                            <li><strong>浄土教:</strong> 源信の『往生要集』により、「南無阿弥陀仏」を唱えれば極楽浄土に行けるという教えが普及。</li>
+                            <li><strong>平等院鳳凰堂:</strong> 阿弥陀仏が住む極楽をこの世に再現した建築の代表作。</li>
+                            <li><strong>寄木造:</strong> 仏師・定朝が完成させた、仏像をパーツごとに作り、後から組み合わせる技法。優美で穏やかな「和様」の仏像を大量生産可能にしました。</li>
+                        </ul>`
+                    }
+                ]
+            },
+            insei: {
+                title: "院政期の文化 (11世紀末〜12世紀)",
+                motto: "貴族の美意識が地方へ拡散する時代",
+                description: "政治の実権が天皇（上皇）に移った「院政」の時代。貴族の文化が地方豪族にも広がり、庶民のエネルギーも文化に取り込まれ始めました。",
+                categories: [
+                    {
+                        title: "文化の多様化",
+                        content: `<p class="mb-3">武士の台頭が間近に迫り、文化的にも活気が増した時代です。</p>
+                        <ul class="list-disc list-inside ml-4 space-y-2">
+                            <li><strong>絵巻物:</strong> 庶民の生活や風刺を描いたものが人気に。例: 『信貴山縁起絵巻』、『鳥獣人物戯画』。</li>
+                            <li><strong>仏教:</strong> 地方の豪族（奥州藤原氏など）が信仰心と権威を示すために大規模な阿弥陀堂を建立。例: 中尊寺金色堂（岩手県平泉）。</li>
+                            <li><strong>歌謡:</strong> 庶民の流行歌「今様」が人気に。後白河上皇が『梁塵秘抄』に集めました。</li>
+                        </ul>`
+                    }
+                ]
+            },
+            kamakura: {
+                title: "鎌倉文化 (12世紀末〜14世紀中頃)",
+                motto: "サムライと庶民の熱狂とリアリズム",
+                description: "武士が政治の中心になったことで、公家文化と武家文化、そして宋の写実的な文化が融合。力強く、飾り気のない、実直な文化が生まれました。新しい仏教宗派が次々と登場し、庶民にも広まりました。",
+                categories: [
+                    {
+                        title: "鎌倉新仏教（新しい救い）",
+                        content: `<p class="mb-3 font-semibold text-red-700">「難しい教えはもう不要！」武士や庶民にも分かりやすく、シンプルで熱心な信仰が求められました。</p>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse border border-stone-300">
+                                <thead class="bg-pink-100">
+                                    <tr><th class="p-2 border">宗派</th><th class="p-2 border">開祖</th><th class="p-2 border">キーワード</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td class="p-2 border"><strong>浄土宗</strong></td><td class="p-2 border"><strong>法然</strong></td><td class="p-2 border">「南無阿弥陀仏」を唱えるだけ</td></tr>
+                                    <tr><td class="p-2 border"><strong>禅宗 (臨済/曹洞)</strong></td><td class="p-2 border">栄西/道元</td><td class="p-2 border">座禅・修行で自力で悟る（武士に人気）</td></tr>
+                                    <tr><td class="p-2 border"><strong>日蓮宗</strong></td><td class="p-2 border"><strong>日蓮</strong></td><td class="p-2 border">「南無妙法蓮華経」を唱えるだけ</td></tr>
+                                </tbody>
+                            </table>
+                        </div>`
+                    },
+                    {
+                        title: "美術・文学の「リアル」",
+                        content: `<ul class="list-disc list-inside ml-4 space-y-2">
+                            <li><strong>仏像:</strong> 仏師・<strong>運慶、快慶</strong>らが、筋肉や血管まで表現した、生命力あふれる写実的な仏像（例: 東大寺南大門 金剛力士像）を生み出しました。</li>
+                            <li><strong>建築:</strong> 力強い「大仏様」や、細かな部材を使う「禅宗様」など、大陸の最新様式が取り入れられました。</li>
+                            <li><strong>文学:</strong> 動乱の世の無常観を問う随筆（『方丈記』『徒然草』）や、戦いの記録（『平家物語』）が人気に。</li>
+                        </ul>`
+                    }
+                ]
+            },
+            muromachi: {
+                title: "室町文化 (14世紀中頃〜16世紀)",
+                motto: "「わび・さび」の誕生秘話",
+                description: "公家・武家・禅宗（特に臨済宗）の文化が融合し、洗練された「わび・さび」の美意識が誕生。今の日本文化の原型（茶道、華道、能）が作られました。",
+                categories: [
+                    {
+                        title: "北山文化 (華やかさ)",
+                        content: `<p class="mb-3">三代将軍・足利義満の時代。公家文化と武家文化を融合させた華やかな文化です。</p>
+                        <ul class="list-disc list-inside ml-4 space-y-2">
+                            <li><strong>金閣:</strong> 豪華絢爛な「鹿苑寺金閣」。貴族の寝殿造と禅宗様を折衷。</li>
+                            <li><strong>水墨画:</strong> 禅宗とともに大陸から伝来。墨一色で描く静かな風景が人気に。明兆、如拙（『瓢鮎図』）、周文らが活躍。</li>
+                            <li><strong>能:</strong> 観阿弥・世阿弥親子が大成。世阿弥が『風姿花伝』で幽玄な美を説きました。</li>
+                        </ul>`
+                    },
+                    {
+                        title: "東山文化 (わび・さび)",
+                        content: `<p class="mb-3">八代将軍・足利義政の時代。「わび・さび」を基調とする質素で静かな美意識が完成しました。</p>
+                        <ul class="list-disc list-inside ml-4 space-y-2">
+                            <li><strong>銀閣:</strong> 慈照寺銀閣（観音殿）。金閣とは対照的に簡素。</li>
+                            <li><strong>書院造:</strong> 畳、床の間、襖（ふすま）など、現代の和室の原型がここで確立しました。</li>
+                            <li><strong>茶道・華道:</strong> 村田珠光が「侘茶」を創始し、質素な茶の湯が広まる。</li>
+                            <li><strong>水墨画:</strong> <strong>雪舟</strong>が水墨画を完成させました。</li>
+                        </ul>`
+                    }
+                ]
+            }
+        };
+
+        const themeData = {
+            "buddhist-statues": {
+                label: "仏像の「顔つき」と「作り方」の変化",
+                description: "時代ごとの技術革新と、仏像に込められた人々の願い（神秘的→人間的→穏やか→写実的）の変遷を比較できます。",
+                chart: {
+                    type: 'bar',
+                    data: {
+                        labels: ["飛鳥", "白鳳", "天平", "弘仁・貞観", "国風(平安)", "鎌倉"],
+                        datasets: [
+                            { label: '渡来人技術（初期輸入）', data: [{x: '飛鳥', y: 1}], backgroundColor: 'rgba(217, 126, 156, 0.9)' }, // ローズ色
+                            { label: '初唐様式（若々しい写実）', data: [{x: '白鳳', y: 1}], backgroundColor: 'rgba(136, 74, 98, 0.9)' }, // ダークベリー
+                            { label: '乾漆・塑像（国際写実）', data: [{x: '天平', y: 1}], backgroundColor: 'rgba(244, 196, 196, 0.9)' }, // 淡いピンク
+                            { label: '一木造・密教（重厚な神秘）', data: [{x: '弘仁・貞観', y: 1}], backgroundColor: 'rgba(168, 100, 125, 0.9)' }, // モーブ
+                            { label: '寄木造・和様（優美・量産）', data: [{x: '国風(平安)', y: 1}], backgroundColor: 'rgba(217, 126, 156, 0.7)' }, 
+                            { label: '運慶・快慶（武士のリアル）', data: [{x: '鎌倉', y: 1}], backgroundColor: 'rgba(136, 74, 98, 0.7)' } 
+                        ]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        scales: { x: { stacked: true }, y: { display: false, stacked: true } },
+                        plugins: { tooltip: { callbacks: { title: (context) => context[0].dataset.label, label: (context) => `時代: ${context.raw.x}` } } }
+                    }
+                },
+                cards: [
+                    { era: "飛鳥", title: "飛鳥様式", content: "硬く、幾何学的。遠くから見つめる神秘的な神様のような姿。", class: "bg-red-50" },
+                    { era: "白鳳", title: "白鳳期仏像", content: "ふっくらした顔、若々しい少年のような姿。人間味が増しました。", class: "bg-pink-50" },
+                    { era: "天平", title: "乾漆像/塑像", content: "漆や粘土で、よりリアルで立体的な表現が可能に。阿修羅像が有名。", class: "bg-purple-50" },
+                    { era: "弘仁・貞観", title: "一木造/翻波式", content: "密教の影響で重厚感と厳しさが増した。木から直接彫り出す。", class: "bg-red-100" },
+                    { era: "国風", title: "寄木造/和様", content: "定朝が完成。穏やかで優美な「日本製」の顔立ち。パーツを組んで大量生産。", class: "bg-pink-100" },
+                    { era: "鎌倉", title: "運慶・快慶の写実", content: "武士の好みを反映。筋肉や血管まで強調した、力強い超リアル主義。", class: "bg-fuchsia-50" }
+                ]
+            },
+            "literature": {
+                label: "文学作品と「流行りの書き方」",
+                description: "漢詩から和歌、かな文字の発明による物語や随筆の登場など、人々の表現手段の進化を追います。",
+                 chart: {
+                    type: 'bar',
+                    data: {
+                        labels: ["飛鳥", "天平", "弘仁・貞観", "国風(平安)", "鎌倉", "室町"],
+                        datasets: [
+                            { label: '漢詩文（知識層）', data: [{x: '天平', y: 1}, {x: '弘仁・貞観', y: 1}], backgroundColor: 'rgba(136, 74, 98, 0.9)' },
+                            { label: '和歌集（万葉集）', data: [{x: '天平', y: 1}, {x: '国風(平安)', y: 1}], backgroundColor: 'rgba(217, 126, 156, 0.9)' },
+                            { label: 'かな物語・随筆（女性層）', data: [{x: '国風(平安)', y: 1}], backgroundColor: 'rgba(244, 196, 196, 0.9)' },
+                            { label: '軍記物語・歴史書', data: [{x: '鎌倉', y: 1}, {x: '室町', y: 1}], backgroundColor: 'rgba(168, 100, 125, 0.9)' },
+                            { label: '随筆（無常観）', data: [{x: '鎌倉', y: 1}], backgroundColor: 'rgba(217, 126, 156, 0.7)' },
+                            { label: '能/連歌の理論', data: [{x: '室町', y: 1}], backgroundColor: 'rgba(136, 74, 98, 0.7)' }
+                        ]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        scales: { x: { stacked: true }, y: { display: false, stacked: true } },
+                        plugins: { tooltip: { callbacks: { title: (context) => context[0].dataset.label, label: (context) => `時代: ${context.raw.x}` } } }
+                    }
+                },
+                cards: [
+                    { era: "天平", title: "『古事記』『万葉集』", content: "国を記録する漢文の歴史書と、素朴な感情を表現する和歌集が並行して誕生。", class: "bg-red-50" },
+                    { era: "国風", title: "『源氏物語』『枕草子』", content: "かな文字の登場で、女性による繊細で自由な感情表現が可能になった。", class: "bg-pink-100" },
+                    { era: "鎌倉", title: "『平家物語』『方丈記』", content: "戦乱の世。「戦い」と「無常観」をテーマにした力強い文学が登場。", class: "bg-fuchsia-50" },
+                    { era: "室町", title: "『風姿花伝』", content: "芸術論が書物になった。世阿弥が能の美意識（幽玄）を理論化した。", class: "bg-purple-50" }
+                ]
+            },
+            "architecture": {
+                label: "建築様式と「使われ方」",
+                description: "中国の影響を強く受けた寺院から、日本独自の貴族の住宅、武士の好みを反映した簡素な禅の空間への変化を追います。",
+                chart: {
+                    type: 'bar',
+                    data: {
+                        labels: ["飛鳥", "天平", "国風(平安)", "鎌倉", "室町"],
+                        datasets: [
+                            { label: '唐の影響が強い官寺', data: [{x: '飛鳥', y: 1}, {x: '天平', y: 1}], backgroundColor: 'rgba(136, 74, 98, 0.9)' },
+                            { label: '寝殿造（貴族住宅）', data: [{x: '国風(平安)', y: 1}], backgroundColor: 'rgba(217, 126, 156, 0.9)' },
+                            { label: '阿弥陀堂（極楽を再現）', data: [{x: '国風(平安)', y: 1}], backgroundColor: 'rgba(244, 196, 196, 0.9)' },
+                            { label: '大仏様/禅宗様（武士の好み）', data: [{x: '鎌倉', y: 1}], backgroundColor: 'rgba(168, 100, 125, 0.9)' },
+                            { label: '書院造（今の和室の原型）', data: [{x: '室町', y: 1}], backgroundColor: 'rgba(136, 74, 98, 0.7)' },
+                            { label: '金閣/銀閣（折衷美）', data: [{x: '室町', y: 1}], backgroundColor: 'rgba(217, 126, 156, 0.7)' }
+                        ]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        scales: { x: { stacked: true }, y: { display: false, stacked: true } },
+                        plugins: { tooltip: { callbacks: { title: (context) => context[0].dataset.label, label: (context) => `時代: ${context.raw.x}` } } }
+                    }
+                },
+                cards: [
+                    { era: "天平", title: "正倉院（校倉造）", content: "湿気を避けるため、断面が三角形の材木を組んだ独特の建築。シルクロードの宝を保存。", class: "bg-purple-50" },
+                    { era: "国風", title: "平等院鳳凰堂", content: "阿弥陀仏が住む極楽浄土を、池の中に浮かぶように建てた。極楽の「模型」。", class: "bg-pink-100" },
+                    { era: "鎌倉", title: "東大寺南大門", content: "宋から伝来した力強い「大仏様」建築。金剛力士像が睨みをきかす。", class: "bg-fuchsia-50" },
+                    { era: "室町", title: "書院造", content: "銀閣の東求堂で完成。床の間や棚など、現代の和室の機能が生まれた。", class: "bg-red-50" }
+                ]
+            },
+            "religion": {
+                label: "宗教・思想と「人々の心」",
+                description: "仏教が国家の道具（鎮護国家）から、個人の救い（浄土教）へ、そして武士の精神（禅宗）へと変化していく道のりを見ます。",
+                chart: {
+                    type: 'bar',
+                    data: {
+                        labels: ["飛鳥", "天平", "弘仁・貞観", "国風(平安)", "鎌倉", "室町"],
+                        datasets: [
+                            { label: '氏寺と仏教導入', data: [{x: '飛鳥', y: 1}], backgroundColor: 'rgba(217, 126, 156, 0.9)' },
+                            { label: '鎮護国家（国家仏教）', data: [{x: '天平', y: 1}], backgroundColor: 'rgba(136, 74, 98, 0.9)' },
+                            { label: '密教（現世利益）', data: [{x: '弘仁・貞観', y: 1}], backgroundColor: 'rgba(244, 196, 196, 0.9)' },
+                            { label: '浄土教（極楽往生）', data: [{x: '国風(平安)', y: 1}], backgroundColor: 'rgba(168, 100, 125, 0.9)' },
+                            { label: '鎌倉新仏教（庶民の救済）', data: [{x: '鎌倉', y: 1}], backgroundColor: 'rgba(217, 126, 156, 0.7)' },
+                            { label: '禅宗の普及（武士/五山）', data: [{x: '室町', y: 1}], backgroundColor: 'rgba(136, 74, 98, 0.7)' }
+                        ]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        scales: { x: { stacked: true }, y: { display: false, stacked: true } },
+                        plugins: { tooltip: { callbacks: { title: (context) => context[0].dataset.label, label: (context) => `時代: ${context.raw.x}` } } }
+                    }
+                },
+                cards: [
+                    { era: "天平", title: "鎮護国家", content: "仏教の力で国を守る、という考え。東大寺の大仏造立がそのシンボル。", class: "bg-pink-50" },
+                    { era: "弘仁・貞観", title: "密教", content: "山奥で修行し、呪文や儀式で現世の願いを叶える教え。天台宗と真言宗。", class: "bg-purple-50" },
+                    { era: "国風", title: "末法と浄土教", content: "世の中が終わりに向かうという思想から、簡単な念仏で極楽を目指す教えが流行。", class: "bg-pink-100" },
+                    { era: "鎌倉", title: "鎌倉新仏教", content: "「南無阿弥陀仏」「南無妙法蓮華経」など、武士や庶民にも分かりやすいシンプルな教えが爆発的に広まった。", class: "bg-fuchsia-50" }
+                ]
+            }
+        };
+
+        const quizData = [
+            {
+                question: "法隆寺の『玉虫厨子』などに見られる、飛鳥時代の仏像の衣文（ひだ）が左右対称で硬い印象を与える様式はどれですか？",
+                options: ["北魏様式", "南朝様式", "寄木造様式", "翻波式様式"],
+                correctIndex: 0,
+                explanation: "正解は「北魏様式」です。飛鳥仏教の初期は、中国の北魏時代の影響を強く受け、左右対称で幾何学的な表現が特徴です。"
+            },
+            {
+                question: "遣唐使が廃止された後、大陸の文化を日本風に消化し、優美な貴族文化が花開いた時代の名称は何ですか？",
+                options: ["天平文化", "鎌倉文化", "国風文化", "室町文化"],
+                correctIndex: 2,
+                explanation: "正解は「国風文化」です。遣唐使廃止（894年）を契機に、ひらがなが誕生し、『源氏物語』『枕草子』などの日本独自の文学が発展しました。"
+            },
+            {
+                question: "『方丈記』の鴨長明や『徒然草』の兼好法師が活躍した時代で、武士が政治の中心となり、新しい仏教が庶民に広まったのはいつですか？",
+                options: ["国風文化", "鎌倉文化", "飛鳥文化", "北山文化"],
+                correctIndex: 1,
+                explanation: "正解は「鎌倉文化」です。この時代は動乱の世であり、無常観を背景に、法然や親鸞、日蓮といった新たな仏教の開祖たちが活躍しました。"
+            },
+            {
+                question: "仏像をパーツごとに作り、組み合わせて仕上げる技法を完成させ、優美な和様の仏像を大量生産可能にした仏師と技法の組み合わせは？",
+                options: ["運慶と一木造", "定朝と寄木造", "空海と乾漆造", "快慶と翻波式"],
+                correctIndex: 1,
+                explanation: "正解は「定朝と寄木造」です。平安時代の国風文化期に完成し、それまでの重労働だった一木造から解放されました。"
+            },
+            {
+                question: "足利義政の時代、わび・さびを基調として書院造や侘茶が完成した文化を、義満の時代の文化（北山文化）と区別して何と呼びますか？",
+                options: ["天平文化", "東山文化", "鎌倉文化", "院政期の文化"],
+                correctIndex: 1,
+                explanation: "正解は「東山文化」です。簡素で幽玄な美意識が特徴で、銀閣がその代表です。一方、義満の華やかな文化は金閣に代表される「北山文化」です。"
+            }
+        ];
+        
+        // State Variables
+        let currentEra = 'asuka';
+        let currentMainTab = 'tab-timeline';
+        let currentTheme = 'buddhist-statues';
+        let themeChartInstance = null;
+
+        let currentQuizIndex = 0;
+        let quizScore = 0;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setupMainTabs();
+            setupEraNavigation();
+            setupThemeSelector();
+            setupQuiz();
+            
+            showEraContent(currentEra);
+            showThemeContent(currentTheme);
+            showMainTab(currentMainTab);
+        });
+
+        // --- Main Tab Management ---
+        function setupMainTabs() {
+            const tabs = document.querySelectorAll('.tab-button');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    currentMainTab = tab.dataset.tab;
+                    showMainTab(currentMainTab);
+                });
+            });
+        }
+
+        function showMainTab(tabId) {
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tabId);
+            });
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.toggle('active', section.id === tabId);
+            });
+        }
+
+        // --- Timeline Tab Management ---
+        function setupEraNavigation() {
+            const eraButtons = document.querySelectorAll('.era-nav-button');
+            eraButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    currentEra = button.dataset.era;
+                    showEraContent(currentEra);
+                    
+                    eraButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                });
+            });
+        }
+
+        function showEraContent(eraId) {
+            const era = culturalData[eraId];
+            const container = document.getElementById('era-content-container');
+            
+            if (!era) {
+                container.innerHTML = `<p class="text-red-500">コンテンツが見つかりません。</p>`;
+                return;
+            }
+
+            // Generate main content structure without nested category tabs for simplicity and focus
+            let contentHTML = era.categories.map(cat => 
+                `<div class="mb-6 p-4 border-l-4 border-[#D97E9C] bg-pink-50 rounded-r-lg shadow-sm">
+                    <h4 class="text-xl font-bold mb-2 text-[#884A62]">${cat.title}</h4>
+                    <div class="text-stone-700 leading-relaxed">${cat.content}</div>
+                </div>`
+            ).join('');
+
+            container.innerHTML = `
+                <h2 class="text-2xl font-extrabold mb-2 text-[#D97E9C]">${era.title}</h2>
+                <p class="text-xl font-bold text-[#884A62] mb-4">${era.motto}</p>
+                <p class="mb-6 text-stone-600 border-b pb-4">${era.description}</p>
+                <div>${contentHTML}</div>
+            `;
+        }
+
+
+        // --- Theme Tab Management ---
+        function setupThemeSelector() {
+            const select = document.getElementById('theme-select');
+            select.addEventListener('change', (e) => {
+                currentTheme = e.target.value;
+                showThemeContent(currentTheme);
+            });
+        }
+
+        function showThemeContent(themeId) {
+            const theme = themeData[themeId];
+            if (!theme) return;
+            
+            renderThemeChart(theme);
+            renderThemeCards(theme);
+        }
+
+        function renderThemeChart(theme) {
+            const ctx = document.getElementById('themeChart').getContext('2d');
+            
+            if (themeChartInstance) {
+                themeChartInstance.destroy();
+            }
+            
+            document.getElementById('chart-description').textContent = theme.description;
+            
+            themeChartInstance = new Chart(ctx, {
+                type: theme.chart.type,
+                data: theme.chart.data,
+                options: theme.chart.options
+            });
+        }
+
+        function renderThemeCards(theme) {
+            const container = document.getElementById('theme-content-cards');
+            container.innerHTML = ''; 
+            
+            theme.cards.forEach(card => {
+                const cardEl = document.createElement('div');
+                cardEl.className = `${card.class} p-6 rounded-xl shadow-lg border border-stone-200`;
+                cardEl.innerHTML = `
+                    <p class="text-xs font-semibold uppercase text-stone-500 mb-1">${card.era}時代</p>
+                    <h3 class="text-lg font-bold mb-2 text-[#884A62]">${card.title}</h3>
+                    <p class="text-stone-700 text-sm">${card.content}</p>
+                `;
+                container.appendChild(cardEl);
+            });
+        }
+        
+        // --- Quiz Tab Management ---
+        function setupQuiz() {
+            document.getElementById('quiz-next-button').addEventListener('click', loadNextQuestion);
+            document.getElementById('quiz-restart-button').addEventListener('click', resetQuiz);
+            
+            // Initial load
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (currentQuizIndex >= quizData.length) {
+                showQuizResult();
+                return;
+            }
+
+            const questionData = quizData[currentQuizIndex];
+            const container = document.getElementById('quiz-question-container');
+            const feedback = document.getElementById('quiz-feedback');
+            const nextButton = document.getElementById('quiz-next-button');
+            const resultContainer = document.getElementById('quiz-result-container');
+
+
+            // Reset UI
+            feedback.classList.add('hidden');
+            nextButton.classList.add('hidden');
+            resultContainer.classList.add('hidden');
+            document.getElementById('quiz-area').classList.remove('hidden');
+            
+            let optionsHTML = questionData.options.map((option, index) => 
+                `<button class="quiz-option bg-white p-4 rounded-xl border border-stone-200 text-left w-full block mb-3 text-stone-700" 
+                         data-index="${index}" onclick="checkAnswer(this, ${questionData.correctIndex})">
+                    <span class="font-bold mr-2 text-[#D97E9C]">${String.fromCharCode(65 + index)}.</span> ${option}
+                </button>`
+            ).join('');
+
+            container.innerHTML = `
+                <p class="text-xl font-bold mb-4 text-stone-800">第${currentQuizIndex + 1}問 / ${quizData.length}</p>
+                <div class="mb-6 p-4 bg-gray-50 rounded-lg border border-stone-200 text-left">
+                    <p class="text-lg font-medium text-[#884A62]">${questionData.question}</p>
+                </div>
+                <div id="quiz-options-container">
+                    ${optionsHTML}
+                </div>
+            `;
+        }
+
+        function checkAnswer(selectedButton, correctIndex) {
+            const selectedIndex = parseInt(selectedButton.dataset.index);
+            const questionData = quizData[currentQuizIndex];
+            const optionsContainer = document.getElementById('quiz-options-container');
+            const feedback = document.getElementById('quiz-feedback');
+            const nextButton = document.getElementById('quiz-next-button');
+
+            // Disable all buttons
+            optionsContainer.querySelectorAll('button').forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:shadow-lg', 'hover:bg-gray-100');
+            });
+
+            if (selectedIndex === correctIndex) {
+                quizScore++;
+                selectedButton.classList.add('bg-emerald-100', 'border-emerald-500');
+                feedback.classList.remove('bg-red-500', 'bg-red-100');
+                feedback.classList.add('bg-emerald-500');
+                document.getElementById('feedback-title').textContent = "✅ 正解です！";
+            } else {
+                selectedButton.classList.add('bg-red-100', 'border-red-500');
+                // Highlight correct answer
+                optionsContainer.querySelector(`[data-index="${correctIndex}"]`).classList.add('bg-emerald-100', 'border-emerald-500', 'ring-2', 'ring-emerald-500');
+                
+                feedback.classList.remove('bg-emerald-500');
+                feedback.classList.add('bg-red-500');
+                document.getElementById('feedback-title').textContent = "❌ 不正解です...";
+            }
+            
+            document.getElementById('feedback-explanation').textContent = questionData.explanation;
+            feedback.classList.remove('hidden');
+            nextButton.classList.remove('hidden');
+        }
+
+        function loadNextQuestion() {
+            currentQuizIndex++;
+            loadQuestion();
+        }
+
+        function showQuizResult() {
+            document.getElementById('quiz-area').classList.add('hidden');
+            document.getElementById('quiz-result-container').classList.remove('hidden');
+
+            const scoreText = `${quizScore} / ${quizData.length} 点`;
+            document.getElementById('quiz-score').textContent = scoreText;
+
+            let message = "";
+            let title = "";
+            
+            const total = quizData.length;
+            
+            if (quizScore === total) {
+                message = "🎉 満点です！あなたこそ「文化史の生き字引」です！";
+                title = "✨ 文化的生き字引 ✨";
+            } else if (quizScore >= total * 0.8) {
+                message = "👍 素晴らしい！あなたは歴史の「なぜ？」を理解し始めています。";
+                title = "🌸 侘び寂びの理解者 🌸";
+            } else if (quizScore >= total * 0.6) {
+                message = "💡 あと一歩です！もう少し流れを掴めば、次は満点間違いなし！";
+                title = "📜 史跡散策家見習い 📜";
+            } else if (quizScore >= total * 0.4) {
+                message = "👀 まずは時代別の流れをざっと見てから再挑戦してみてください！意外と面白い発見がありますよ。";
+                title = "🌳 文化の種まき人 🌳";
+            } else {
+                 message = "🌱 まだまだ伸びしろがあります！まずはテーマ別変化のチャートから見てみましょう。";
+                 title = "🎨 歴史入門者 🎨";
+            }
+            document.getElementById('quiz-message').textContent = message;
+            document.getElementById('quiz-title').textContent = title;
+        }
+
+        function resetQuiz() {
+            currentQuizIndex = 0;
+            quizScore = 0;
+            loadQuestion();
+        }
+
+    </script>
+</body>
+</html>
